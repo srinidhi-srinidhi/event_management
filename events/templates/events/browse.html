@@ -1,0 +1,148 @@
+{% extends 'events/base.html' %}
+{% load static %}
+
+{% block title %}Browse Services — EventHub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-header-title">Find Your <em>Perfect</em> Service</h1>
+  <p class="page-header-sub">{{ services|length }} services available</p>
+</div>
+
+<div class="container" style="padding: 2rem;">
+  <div class="browse-layout">
+
+    <!-- FILTER PANEL -->
+    <aside class="filter-panel">
+      <div class="filter-title">⚙ Filters</div>
+      <form method="GET" action="{% url 'browse' %}">
+        <div class="filter-group">
+          <div class="filter-group-label">Search</div>
+          <input type="text" name="search" class="form-control" placeholder="Search..." value="{{ request.GET.search }}">
+        </div>
+        <div class="filter-group">
+          <div class="filter-group-label">Event Category</div>
+          <select name="category" class="form-control" id="filterCategory">
+            <option value="">All Categories</option>
+            {% for val, label in categories %}
+              <option value="{{ val }}" {% if selected_category == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="filter-group">
+          <div class="filter-group-label">Sub-Category</div>
+          <select name="subcategory" class="form-control" id="filterSubcategory">
+            <option value="">All Sub-Categories</option>
+            {% for sub in subcategories %}
+              <option value="{{ sub }}" {% if selected_subcategory == sub %}selected{% endif %}>{{ sub }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="filter-group">
+          <div class="filter-group-label">City</div>
+          <select name="city" class="form-control">
+            <option value="">All Cities</option>
+            {% for city in cities %}
+              <option value="{{ city }}" {% if selected_city == city %}selected{% endif %}>{{ city }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="filter-group">
+          <div class="filter-group-label">Max Budget (₹)</div>
+          <select name="budget" class="form-control">
+            <option value="">Any Budget</option>
+            <option value="25000" {% if request.GET.budget == '25000' %}selected{% endif %}>Under ₹25,000</option>
+            <option value="50000" {% if request.GET.budget == '50000' %}selected{% endif %}>Under ₹50,000</option>
+            <option value="100000" {% if request.GET.budget == '100000' %}selected{% endif %}>Under ₹1,00,000</option>
+            <option value="250000" {% if request.GET.budget == '250000' %}selected{% endif %}>Under ₹2,50,000</option>
+            <option value="500000" {% if request.GET.budget == '500000' %}selected{% endif %}>Under ₹5,00,000</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Apply Filters</button>
+        <a href="{% url 'browse' %}" class="btn btn-ghost" style="width:100%;margin-top:0.5rem;text-align:center;">Clear All</a>
+      </form>
+
+      <div style="margin-top:2rem; padding-top:1.5rem; border-top:1px solid var(--border);">
+        <div class="filter-title">📊 Quick Categories</div>
+        {% for val, label in categories %}
+          <a href="{% url 'browse' %}?category={{ val }}" class="cat-tab {% if selected_category == val %}active{% endif %}" style="margin:0.25rem;display:inline-flex;">
+            {% if val == 'wedding' %}💍{% elif val == 'birthday' %}🎂{% elif val == 'corporate' %}🏢{% elif val == 'religious' %}🙏{% elif val == 'social' %}🎉{% else %}🎭{% endif %}
+            {{ label }}
+          </a>
+        {% endfor %}
+      </div>
+    </aside>
+
+    <!-- RESULTS -->
+    <div>
+      {% if selected_category %}
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.5rem;">
+        <span class="chip chip-gold">{{ selected_category|title }}</span>
+        {% if selected_subcategory %}<span class="chip chip-gold">{{ selected_subcategory }}</span>{% endif %}
+        {% if selected_city %}<span class="chip">📍 {{ selected_city }}</span>{% endif %}
+      </div>
+      {% endif %}
+
+      {% if services %}
+        <div class="services-grid">
+          {% for s in services %}
+          <a href="{% url 'service_detail' s.pk %}" class="service-card">
+            <div class="card-image">
+              {% if s.image1 %}
+                <img src="{{ s.image1.url }}" alt="{{ s.business_name }}">
+              {% else %}
+                <div class="card-image-placeholder">
+                  {% if s.category == 'wedding' %}💍{% elif s.category == 'birthday' %}🎂{% elif s.category == 'corporate' %}🏢{% else %}🎉{% endif %}
+                </div>
+              {% endif %}
+              {% if s.is_featured %}<span class="card-badge badge-featured">⭐ Featured</span>{% endif %}
+              <span class="card-badge badge-category">{{ s.get_category_display }}</span>
+            </div>
+            <div class="card-body">
+              <div class="card-subcategory">{{ s.subcategory }}</div>
+              <div class="card-title">{{ s.business_name }}</div>
+              <div class="card-location">📍 {{ s.city }} &nbsp;·&nbsp; 👁 {{ s.views_count }} views</div>
+              <div class="card-footer">
+                <div class="card-price">₹{{ s.price_min|floatformat:0 }} <span>– ₹{{ s.price_max|floatformat:0 }}</span></div>
+                <div class="card-rating">
+                  <span class="stars">★</span> {{ s.average_rating }} ({{ s.reviews.count }})
+                </div>
+              </div>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div style="text-align:center;padding:4rem 2rem;color:var(--text-muted);">
+          <div style="font-size:4rem;margin-bottom:1rem;">🔍</div>
+          <h3 style="font-family:var(--font-display);font-size:1.8rem;color:var(--text);margin-bottom:0.5rem;">No services found</h3>
+          <p>Try adjusting your filters or <a href="{% url 'browse' %}" style="color:var(--gold);">clear all filters</a></p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const subcatsData = {{ subcategories_all|safe }};
+const catSelect = document.getElementById('filterCategory');
+const subSelect = document.getElementById('filterSubcategory');
+const currentSub = "{{ selected_subcategory }}";
+
+function updateSubcategories(cat) {
+  const subs = subcatsData[cat] || [];
+  subSelect.innerHTML = '<option value="">All Sub-Categories</option>';
+  subs.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s; opt.textContent = s;
+    if (s === currentSub) opt.selected = true;
+    subSelect.appendChild(opt);
+  });
+}
+
+catSelect.addEventListener('change', function() { updateSubcategories(this.value); });
+if (catSelect.value) updateSubcategories(catSelect.value);
+</script>
+{% endblock %}

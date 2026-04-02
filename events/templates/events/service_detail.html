@@ -1,0 +1,219 @@
+{% extends 'events/base.html' %}
+{% load static %}
+
+{% block title %}{{ service.business_name }} — EventHub{% endblock %}
+
+{% block content %}
+<!-- HERO IMAGE -->
+<div class="detail-hero">
+  {% if service.image1 %}
+    <img src="{{ service.image1.url }}" alt="{{ service.business_name }}">
+  {% else %}
+    <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:6rem;">
+      {% if service.category == 'wedding' %}💍{% elif service.category == 'birthday' %}🎂{% else %}🎉{% endif %}
+    </div>
+  {% endif %}
+  <div class="detail-hero-overlay"></div>
+  <div class="detail-hero-content">
+    <div style="max-width:1280px;margin:0 auto;">
+      <div style="display:flex;gap:0.5rem;margin-bottom:0.75rem;">
+        <span class="chip chip-gold">{{ service.get_category_display }}</span>
+        <span class="chip chip-gold">{{ service.subcategory }}</span>
+        {% if service.is_featured %}<span class="chip chip-gold">⭐ Featured</span>{% endif %}
+      </div>
+      <h1 style="font-family:var(--font-display);font-size:clamp(2rem,4vw,3.5rem);font-weight:600;color:var(--text);margin-bottom:0.5rem;">{{ service.business_name }}</h1>
+      <div style="display:flex;align-items:center;gap:1.5rem;color:var(--text-muted);font-size:0.9rem;">
+        <span>📍 {{ service.city }}</span>
+        <span>👁 {{ service.views_count }} views</span>
+        <span>⭐ {{ avg_rating }}/5 ({{ reviews.count }} reviews)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="detail-layout">
+  <!-- MAIN CONTENT -->
+  <div class="detail-main">
+
+    <!-- GALLERY -->
+    {% if service.image2 or service.image3 %}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:2rem;">
+      {% if service.image2 %}<img src="{{ service.image2.url }}" style="width:100%;height:200px;object-fit:cover;border-radius:12px;" alt="Gallery 2">{% endif %}
+      {% if service.image3 %}<img src="{{ service.image3.url }}" style="width:100%;height:200px;object-fit:cover;border-radius:12px;" alt="Gallery 3">{% endif %}
+    </div>
+    {% endif %}
+
+    <!-- DESCRIPTION -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2rem;margin-bottom:1.5rem;">
+      <h2 style="font-family:var(--font-display);font-size:1.5rem;margin-bottom:1rem;">About This Service</h2>
+      <p style="color:var(--text-muted);line-height:1.8;">{{ service.description }}</p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem;margin-top:1.5rem;">
+        <div style="background:var(--surface2);border-radius:10px;padding:1rem;text-align:center;">
+          <div style="font-size:1.5rem;margin-bottom:0.25rem;">💰</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">Price Range</div>
+          <div style="color:var(--gold);font-weight:600;font-size:0.9rem;">₹{{ service.price_min }} – ₹{{ service.price_max }}</div>
+        </div>
+        {% if service.capacity_max %}
+        <div style="background:var(--surface2);border-radius:10px;padding:1rem;text-align:center;">
+          <div style="font-size:1.5rem;margin-bottom:0.25rem;">👥</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">Capacity</div>
+          <div style="color:var(--gold);font-weight:600;font-size:0.9rem;">{{ service.capacity_min }}–{{ service.capacity_max }} guests</div>
+        </div>
+        {% endif %}
+        <div style="background:var(--surface2);border-radius:10px;padding:1rem;text-align:center;">
+          <div style="font-size:1.5rem;margin-bottom:0.25rem;">📍</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">Location</div>
+          <div style="color:var(--gold);font-weight:600;font-size:0.9rem;">{{ service.city }}</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:10px;padding:1rem;text-align:center;">
+          <div style="font-size:1.5rem;margin-bottom:0.25rem;">⭐</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;">Rating</div>
+          <div style="color:var(--gold);font-weight:600;font-size:0.9rem;">{{ avg_rating }}/5</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIDEO -->
+    {% if service.video_url %}
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2rem;margin-bottom:1.5rem;">
+      <h2 style="font-family:var(--font-display);font-size:1.5rem;margin-bottom:1rem;">🎥 Virtual Tour</h2>
+      <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;">
+        <iframe src="{{ service.video_url }}" style="position:absolute;inset:0;width:100%;height:100%;border:none;" allowfullscreen></iframe>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- REVIEWS -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2rem;margin-bottom:1.5rem;">
+      <h2 style="font-family:var(--font-display);font-size:1.5rem;margin-bottom:1.5rem;">Customer Reviews & Stories</h2>
+      {% if reviews %}
+        {% for review in reviews %}
+        <div class="review-card" style="margin-bottom:1rem;">
+          <div class="review-header">
+            <div class="reviewer-avatar">{{ review.reviewer_name|first|upper }}</div>
+            <div>
+              <div class="reviewer-name">{{ review.reviewer_name }}</div>
+              <div class="reviewer-event">{{ review.event_type }}</div>
+            </div>
+            <div style="margin-left:auto;font-size:0.8rem;color:var(--text-dim);">{{ review.created_at|date:"M d, Y" }}</div>
+          </div>
+          <div class="review-stars">{% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</div>
+          <div class="review-title">{{ review.title }}</div>
+          <p class="review-story">{{ review.story }}</p>
+          {% if review.photo %}
+            <img src="{{ review.photo.url }}" style="width:100%;max-height:200px;object-fit:cover;border-radius:8px;margin-top:1rem;" alt="Review photo">
+          {% endif %}
+        </div>
+        {% endfor %}
+      {% else %}
+        <p style="color:var(--text-muted);">No reviews yet. Be the first to review!</p>
+      {% endif %}
+
+      <!-- REVIEW FORM -->
+      <div style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border);">
+        <h3 style="font-family:var(--font-display);font-size:1.2rem;margin-bottom:1rem;">Share Your Experience</h3>
+        <form method="POST" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Your Name</label>
+              <input type="text" name="reviewer_name" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input type="email" name="reviewer_email" class="form-control" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Event Type</label>
+              <input type="text" name="event_type" class="form-control" placeholder="e.g. Haldi Ceremony" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Rating</label>
+              <select name="rating" class="form-control" required>
+                <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                <option value="4">⭐⭐⭐⭐ Very Good</option>
+                <option value="3">⭐⭐⭐ Good</option>
+                <option value="2">⭐⭐ Fair</option>
+                <option value="1">⭐ Poor</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Review Title</label>
+            <input type="text" name="title" class="form-control" placeholder="Sum up your experience" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Your Story</label>
+            <textarea name="story" class="form-control" rows="4" placeholder="Tell others about your experience..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Upload a Photo (optional)</label>
+            <input type="file" name="photo" class="form-control" accept="image/*">
+          </div>
+          <button type="submit" name="review_submit" class="btn btn-outline">📸 Share My Story</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="detail-sidebar">
+    <div class="enquiry-card">
+      <div class="price-range">₹{{ service.price_min }} – ₹{{ service.price_max }}</div>
+
+      <!-- CONTACT BUTTONS -->
+      <div style="display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1.5rem;">
+        <a href="tel:{{ service.phone }}" class="btn btn-primary" style="justify-content:center;">📞 Call Now</a>
+        {% if service.whatsapp %}
+        <a href="https://wa.me/91{{ service.whatsapp }}" target="_blank" class="btn btn-ghost" style="justify-content:center;color:#25D366;border-color:rgba(37,211,102,0.3);">💬 WhatsApp</a>
+        {% endif %}
+      </div>
+
+      <div style="padding-top:1.5rem;border-top:1px solid var(--border);">
+        <h3 style="font-family:var(--font-display);font-size:1.2rem;margin-bottom:1rem;">Send an Enquiry</h3>
+        <form method="POST">
+          {% csrf_token %}
+          <div class="form-group">
+            <label class="form-label">Your Name</label>
+            <input type="text" name="name" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone</label>
+            <input type="text" name="phone" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Event Date</label>
+            <input type="date" name="event_date" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Guest Count</label>
+            <input type="number" name="guest_count" class="form-control" min="1">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message</label>
+            <textarea name="message" class="form-control" rows="3" required></textarea>
+          </div>
+          <button type="submit" name="enquiry_submit" class="btn btn-primary" style="width:100%;justify-content:center;">Send Enquiry →</button>
+        </form>
+      </div>
+    </div>
+
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;">
+      <div style="font-size:0.75rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;">Contact Info</div>
+      <div style="display:flex;flex-direction:column;gap:0.75rem;font-size:0.875rem;color:var(--text-muted);">
+        <div>📞 {{ service.phone }}</div>
+        <div>✉️ {{ service.email }}</div>
+        <div>📍 {{ service.address }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

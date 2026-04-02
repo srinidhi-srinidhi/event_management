@@ -1,0 +1,87 @@
+{% extends 'events/base.html' %}
+{% block title %}My Listings — EventHub{% endblock %}
+
+{% block content %}
+<div style="padding-top:72px;min-height:100vh;">
+
+  <!-- DASHBOARD HEADER -->
+  <div class="dashboard-header">
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <div style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:0.5rem;">Vendor Dashboard</div>
+        <h1 style="font-family:var(--font-display);font-size:2.5rem;font-weight:400;">Welcome, <em style="color:var(--gold);">{{ user.first_name|default:user.username }}</em></h1>
+      </div>
+      <a href="{% url 'add_service' %}" class="btn btn-primary">➕ Add New Service</a>
+    </div>
+  </div>
+
+  <div class="container" style="padding:2rem;">
+
+    <!-- STATS -->
+    <div class="dashboard-stats">
+      <div class="dash-stat">
+        <div class="dash-stat-value">{{ services.count }}</div>
+        <div class="dash-stat-label">Total Listings</div>
+      </div>
+      <div class="dash-stat">
+        <div class="dash-stat-value">{{ total_views }}</div>
+        <div class="dash-stat-label">Total Views</div>
+      </div>
+      <div class="dash-stat">
+        <div class="dash-stat-value">{{ total_enquiries }}</div>
+        <div class="dash-stat-label">Enquiries</div>
+      </div>
+      <div class="dash-stat" style="border-color:rgba(201,168,76,0.3);">
+        <div class="dash-stat-value" style="font-size:1.5rem;">🚀</div>
+        <div class="dash-stat-label" style="margin-top:0.25rem;"><a href="{% url 'my_enquiries' %}" style="color:var(--gold);text-decoration:none;font-size:0.875rem;">View Enquiries →</a></div>
+      </div>
+    </div>
+
+    <!-- LISTINGS -->
+    <div style="margin-top:2rem;">
+      <div style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:1.25rem;">📋 Your Services</div>
+
+      {% if services %}
+        {% for s in services %}
+        <div class="listing-card">
+          <div class="listing-thumb">
+            {% if s.image1 %}
+              <img src="{{ s.image1.url }}" alt="{{ s.business_name }}">
+            {% else %}
+              {% if s.category == 'wedding' %}💍{% elif s.category == 'birthday' %}🎂{% elif s.category == 'corporate' %}🏢{% else %}🎉{% endif %}
+            {% endif %}
+          </div>
+          <div class="listing-info">
+            <div class="listing-name">{{ s.business_name }}</div>
+            <div class="listing-meta">
+              <span class="chip chip-gold" style="font-size:0.7rem;">{{ s.get_category_display }}</span>
+              <span class="chip" style="font-size:0.7rem;">{{ s.subcategory }}</span>
+              <span>📍 {{ s.city }}</span>
+              <span>👁 {{ s.views_count }} views</span>
+              <span>💬 {{ s.enquiries.count }} enquiries</span>
+              <span>₹{{ s.price_min }} – ₹{{ s.price_max }}</span>
+              {% if s.is_featured %}<span style="color:var(--gold);">⭐ Featured</span>{% endif %}
+            </div>
+          </div>
+          <div class="listing-actions">
+            <a href="{% url 'service_detail' s.pk %}" class="btn btn-ghost btn-sm">👁 View</a>
+            <a href="{% url 'edit_service' s.pk %}" class="btn btn-outline btn-sm">✏️ Edit</a>
+            <form method="POST" action="{% url 'delete_service' s.pk %}" onsubmit="return confirm('Delete this listing? This cannot be undone.');" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger btn-sm">🗑 Delete</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div style="text-align:center;padding:4rem 2rem;border:1px dashed var(--border);border-radius:var(--radius-lg);">
+          <div style="font-size:4rem;margin-bottom:1rem;">📭</div>
+          <h3 style="font-family:var(--font-display);font-size:1.8rem;color:var(--text);margin-bottom:0.5rem;">No listings yet</h3>
+          <p style="color:var(--text-muted);margin-bottom:1.5rem;">Add your first service to start reaching customers</p>
+          <a href="{% url 'add_service' %}" class="btn btn-primary">➕ Add Your First Service</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

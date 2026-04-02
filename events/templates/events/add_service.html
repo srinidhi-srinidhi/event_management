@@ -1,0 +1,214 @@
+{% extends 'events/base.html' %}
+{% load static %}
+{% block title %}{% if edit_mode %}Edit Service{% else %}Add Service{% endif %} — EventHub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-header-title">{% if edit_mode %}Edit Your <em>Service</em>{% else %}List Your <em>Service</em>{% endif %}</h1>
+  <p class="page-header-sub">Fill in the details below — your service will be placed in the right category automatically</p>
+</div>
+
+<div class="container" style="max-width:860px;padding:3rem 2rem;">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2.5rem;">
+
+    <!-- STEP INDICATOR -->
+    <div style="display:flex;gap:0;margin-bottom:2.5rem;border-radius:10px;overflow:hidden;border:1px solid var(--border);">
+      <div style="flex:1;padding:0.75rem;text-align:center;background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:var(--deep);font-size:0.8rem;font-weight:700;">1. Basic Info</div>
+      <div style="flex:1;padding:0.75rem;text-align:center;background:var(--surface2);color:var(--text-muted);font-size:0.8rem;">2. Category</div>
+      <div style="flex:1;padding:0.75rem;text-align:center;background:var(--surface2);color:var(--text-muted);font-size:0.8rem;">3. Pricing</div>
+      <div style="flex:1;padding:0.75rem;text-align:center;background:var(--surface2);color:var(--text-muted);font-size:0.8rem;">4. Media</div>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" id="serviceForm">
+      {% csrf_token %}
+
+      <!-- SECTION 1: BASIC INFO -->
+      <div style="margin-bottom:2rem;padding-bottom:2rem;border-bottom:1px solid var(--border);">
+        <div style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:1.25rem;">📋 Basic Information</div>
+        <div class="form-group">
+          <label class="form-label">Business / Service Name *</label>
+          <input type="text" name="business_name" class="form-control" placeholder="e.g. Royal Wedding Hall" value="{% if edit_mode %}{{ service.business_name }}{% endif %}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description *</label>
+          <textarea name="description" class="form-control" rows="4" placeholder="Describe your service, what makes it special, what's included..." required>{% if edit_mode %}{{ service.description }}{% endif %}</textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">City *</label>
+            <input type="text" name="city" class="form-control" placeholder="e.g. Vellore" value="{% if edit_mode %}{{ service.city }}{% endif %}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number *</label>
+            <input type="text" name="phone" class="form-control" placeholder="9876543210" value="{% if edit_mode %}{{ service.phone }}{% endif %}" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Email *</label>
+            <input type="email" name="email" class="form-control" placeholder="you@example.com" value="{% if edit_mode %}{{ service.email }}{% endif %}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">WhatsApp Number</label>
+            <input type="text" name="whatsapp" class="form-control" placeholder="9876543210" value="{% if edit_mode %}{{ service.whatsapp }}{% endif %}">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Full Address *</label>
+          <textarea name="address" class="form-control" rows="2" placeholder="Full address of your venue/service" required>{% if edit_mode %}{{ service.address }}{% endif %}</textarea>
+        </div>
+      </div>
+
+      <!-- SECTION 2: CATEGORY -->
+      <div style="margin-bottom:2rem;padding-bottom:2rem;border-bottom:1px solid var(--border);">
+        <div style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:1.25rem;">🗂 Event Category</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Event Category *</label>
+            <select name="category" class="form-control" id="categorySelect" required>
+              <option value="">Select Category</option>
+              {% for val, label in categories %}
+                <option value="{{ val }}" {% if edit_mode and service.category == val %}selected{% endif %}>
+                  {% if val == 'wedding' %}💍{% elif val == 'birthday' %}🎂{% elif val == 'corporate' %}🏢{% elif val == 'religious' %}🙏{% elif val == 'social' %}🎉{% else %}🎭{% endif %}
+                  {{ label }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sub-Category *</label>
+            <select name="subcategory" class="form-control" id="subcategorySelect" required>
+              <option value="">Select category first</option>
+              {% if edit_mode %}
+                <option value="{{ service.subcategory }}" selected>{{ service.subcategory }}</option>
+              {% endif %}
+            </select>
+          </div>
+        </div>
+
+        <!-- VISUAL CATEGORY PREVIEW -->
+        <div id="categoryPreview" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-top:0.5rem;">
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.5rem;">Your service will appear in:</div>
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <span id="previewCat" class="chip chip-gold"></span>
+            <span style="color:var(--text-muted);">→</span>
+            <span id="previewSub" class="chip chip-gold"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 3: PRICING & CAPACITY -->
+      <div style="margin-bottom:2rem;padding-bottom:2rem;border-bottom:1px solid var(--border);">
+        <div style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:1.25rem;">💰 Pricing & Capacity</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Minimum Price (₹) *</label>
+            <input type="number" name="price_min" class="form-control" placeholder="10000" value="{% if edit_mode %}{{ service.price_min }}{% endif %}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Maximum Price (₹) *</label>
+            <input type="number" name="price_max" class="form-control" placeholder="50000" value="{% if edit_mode %}{{ service.price_max }}{% endif %}" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Min. Guest Capacity</label>
+            <input type="number" name="capacity_min" class="form-control" placeholder="50" value="{% if edit_mode %}{{ service.capacity_min }}{% endif %}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Max. Guest Capacity</label>
+            <input type="number" name="capacity_max" class="form-control" placeholder="500" value="{% if edit_mode %}{{ service.capacity_max }}{% endif %}">
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 4: MEDIA -->
+      <div style="margin-bottom:2rem;">
+        <div style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:1.25rem;">📸 Photos & Media</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Main Photo *</label>
+            <input type="file" name="image1" class="form-control" accept="image/*" onchange="previewImage(this,'prev1')">
+            <img id="prev1" style="width:100%;height:120px;object-fit:cover;border-radius:8px;margin-top:0.5rem;display:{% if edit_mode and service.image1 %}block{% else %}none{% endif %};" {% if edit_mode and service.image1 %}src="{{ service.image1.url }}"{% endif %} alt="">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Photo 2</label>
+            <input type="file" name="image2" class="form-control" accept="image/*" onchange="previewImage(this,'prev2')">
+            <img id="prev2" style="width:100%;height:120px;object-fit:cover;border-radius:8px;margin-top:0.5rem;display:{% if edit_mode and service.image2 %}block{% else %}none{% endif %};" {% if edit_mode and service.image2 %}src="{{ service.image2.url }}"{% endif %} alt="">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Photo 3</label>
+            <input type="file" name="image3" class="form-control" accept="image/*" onchange="previewImage(this,'prev3')">
+            <img id="prev3" style="width:100%;height:120px;object-fit:cover;border-radius:8px;margin-top:0.5rem;display:{% if edit_mode and service.image3 %}block{% else %}none{% endif %};" {% if edit_mode and service.image3 %}src="{{ service.image3.url }}"{% endif %} alt="">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">YouTube / Video URL (Virtual Tour)</label>
+          <input type="url" name="video_url" class="form-control" placeholder="https://youtube.com/embed/..." value="{% if edit_mode %}{{ service.video_url }}{% endif %}">
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.4rem;">Use YouTube embed URL for best results</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:1rem;">
+        <button type="submit" class="btn btn-primary" style="flex:1;justify-content:center;padding:1rem;">
+          {% if edit_mode %}✅ Update Service{% else %}🚀 Publish My Service{% endif %}
+        </button>
+        <a href="{% url 'my_listings' %}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const subcatsData = {{ subcategories_all|safe }};
+const catSelect = document.getElementById('categorySelect');
+const subSelect = document.getElementById('subcategorySelect');
+const preview = document.getElementById('categoryPreview');
+const previewCat = document.getElementById('previewCat');
+const previewSub = document.getElementById('previewSub');
+{% if edit_mode %}
+const editCat = "{{ service.category }}";
+const editSub = "{{ service.subcategory }}";
+{% endif %}
+
+function updateSubcategories(cat, selectedSub) {
+  const subs = subcatsData[cat] || [];
+  subSelect.innerHTML = '<option value="">Select sub-category</option>';
+  subs.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s; opt.textContent = s;
+    if (s === selectedSub) opt.selected = true;
+    subSelect.appendChild(opt);
+  });
+  if (cat) {
+    preview.style.display = 'block';
+    previewCat.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);
+    previewSub.textContent = selectedSub || 'Select sub-category';
+  }
+}
+
+catSelect.addEventListener('change', function() {
+  updateSubcategories(this.value, '');
+  previewCat.textContent = this.options[this.selectedIndex].text.trim();
+});
+
+subSelect.addEventListener('change', function() {
+  previewSub.textContent = this.value || 'Select sub-category';
+});
+
+{% if edit_mode %}
+updateSubcategories(editCat, editSub);
+{% endif %}
+
+function previewImage(input, previewId) {
+  const img = document.getElementById(previewId);
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => { img.src = e.target.result; img.style.display = 'block'; };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+</script>
+{% endblock %}

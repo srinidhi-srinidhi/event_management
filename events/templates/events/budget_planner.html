@@ -1,0 +1,193 @@
+{% extends 'events/base.html' %}
+{% block title %}Budget Planner — EventHub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-header-title">Event <em>Budget Planner</em></h1>
+  <p class="page-header-sub">Enter your budget and guest count — we'll break it down smartly for you</p>
+</div>
+
+<div class="container" style="max-width:800px;padding:3rem 2rem;">
+
+  <!-- INPUT CARD -->
+  <div class="planner-card" style="margin-bottom:2rem;">
+    <div style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:1.25rem;">⚙ Your Event Details</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Event Type</label>
+        <select class="form-control" id="eventType" onchange="calculate()">
+          <option value="wedding">💍 Wedding</option>
+          <option value="birthday">🎂 Birthday Party</option>
+          <option value="corporate">🏢 Corporate Event</option>
+          <option value="religious">🙏 Religious Ceremony</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Total Budget (₹)</label>
+        <input type="number" class="form-control" id="totalBudget" placeholder="100000" value="100000" oninput="calculate()">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Guest Count</label>
+        <input type="number" class="form-control" id="guestCount" placeholder="200" value="200" oninput="calculate()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Location Tier</label>
+        <select class="form-control" id="locationTier" onchange="calculate()">
+          <option value="1">Village / Small Town</option>
+          <option value="1.3" selected>District Town (e.g. Vellore)</option>
+          <option value="1.7">City (e.g. Chennai)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS CARD -->
+  <div class="planner-card" id="resultsCard">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+      <div style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);">💰 Budget Breakdown</div>
+      <div id="totalDisplay" style="font-family:var(--font-display);font-size:1.5rem;color:var(--gold);font-weight:700;"></div>
+    </div>
+
+    <div id="budgetItems"></div>
+
+    <div style="margin-top:1.5rem;padding:1.25rem;background:var(--surface2);border-radius:12px;border:1px solid var(--border);">
+      <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.5rem;">Cost Per Guest</div>
+      <div id="perGuestCost" style="font-family:var(--font-display);font-size:2rem;color:var(--gold);font-weight:700;"></div>
+    </div>
+
+    <div style="margin-top:1.5rem;">
+      <div style="font-size:0.75rem;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:1rem;">💡 Smart Tips for Your Budget</div>
+      <div id="budgetTips"></div>
+    </div>
+
+    <div style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border);text-align:center;">
+      <p style="color:var(--text-muted);font-size:0.875rem;margin-bottom:1rem;">Ready to find services within your budget?</p>
+      <a id="browseLink" href="/browse/" class="btn btn-primary">🔍 Find Services in My Budget →</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const profiles = {
+  wedding: {
+    items: [
+      { name: 'Venue / Hall', emoji: '🏛️', desc: 'Banquet hall booking', pct: 0.30 },
+      { name: 'Catering & Food', emoji: '🍽️', desc: 'Meals + snacks per guest', pct: 0.28 },
+      { name: 'Decoration', emoji: '💐', desc: 'Flowers, lights, stage', pct: 0.15 },
+      { name: 'Photography & Video', emoji: '📸', desc: 'Photographer + videographer', pct: 0.10 },
+      { name: 'Music / DJ / Band', emoji: '🎵', desc: 'Entertainment', pct: 0.07 },
+      { name: 'Bridal Makeup & Costume', emoji: '💄', desc: 'Mehendi, makeup, attire', pct: 0.05 },
+      { name: 'Miscellaneous', emoji: '📦', desc: 'Invites, transport, tips', pct: 0.05 },
+    ],
+    tips: [
+      '💍 Book your venue at least 6 months in advance to get better rates.',
+      '🍽️ Buffet is more economical than plated service for large guest counts.',
+      '📸 Combo packages (photo + video) save 20–30% compared to separate bookings.',
+      '💐 Off-season weddings (May–June) get significant vendor discounts.',
+    ]
+  },
+  birthday: {
+    items: [
+      { name: 'Venue', emoji: '🎪', desc: 'Hall or outdoor space', pct: 0.25 },
+      { name: 'Catering & Cake', emoji: '🎂', desc: 'Food, drinks, birthday cake', pct: 0.30 },
+      { name: 'Decoration', emoji: '🎈', desc: 'Balloons, theme decor', pct: 0.18 },
+      { name: 'Entertainment', emoji: '🎭', desc: 'Games, activities, DJ', pct: 0.15 },
+      { name: 'Photography', emoji: '📸', desc: 'Moments captured', pct: 0.07 },
+      { name: 'Invites & Misc', emoji: '💌', desc: 'Cards, return gifts', pct: 0.05 },
+    ],
+    tips: [
+      '🎂 Theme parties cost more in decoration but are very memorable.',
+      '🎈 DIY decoration can cut costs by 40% for small gatherings.',
+      '🍰 Order cakes directly from local bakers to save on bakery markups.',
+      '🎭 Combine DJ + emcee for better value than hiring separately.',
+    ]
+  },
+  corporate: {
+    items: [
+      { name: 'Venue / Conference Hall', emoji: '🏢', desc: 'AV-equipped hall', pct: 0.35 },
+      { name: 'Catering', emoji: '☕', desc: 'Lunch, tea, snacks', pct: 0.25 },
+      { name: 'AV & Technology', emoji: '🖥️', desc: 'Projector, mics, lighting', pct: 0.15 },
+      { name: 'Branding & Printing', emoji: '🖨️', desc: 'Banners, kits, badges', pct: 0.12 },
+      { name: 'Photography', emoji: '📸', desc: 'Event coverage', pct: 0.08 },
+      { name: 'Miscellaneous', emoji: '📦', desc: 'Transport, misc', pct: 0.05 },
+    ],
+    tips: [
+      '🏢 Weekday bookings are 30–40% cheaper than weekend rates.',
+      '☕ Tea + snacks package is sufficient for half-day events.',
+      '🖥️ Rent AV equipment separately if the venue charges premium.',
+      '📋 Book catering directly with caterers — avoid venue catering markup.',
+    ]
+  },
+  religious: {
+    items: [
+      { name: 'Venue', emoji: '🛕', desc: 'Hall or outdoor mandap', pct: 0.20 },
+      { name: 'Catering / Prasad', emoji: '🍛', desc: 'Traditional meals', pct: 0.35 },
+      { name: 'Decoration & Flowers', emoji: '🌸', desc: 'Floral, traditional decor', pct: 0.18 },
+      { name: 'Priest / Pandit', emoji: '🙏', desc: 'Pooja materials + pandit', pct: 0.12 },
+      { name: 'Photography', emoji: '📸', desc: 'Ceremony documentation', pct: 0.10 },
+      { name: 'Miscellaneous', emoji: '📦', desc: 'Invites, transport', pct: 0.05 },
+    ],
+    tips: [
+      '🙏 Book pandit 2–3 months early for auspicious dates.',
+      '🌸 Local flower markets give 50% better rates than event vendors.',
+      '🍛 Traditional meals are more economical and authentic.',
+      '📸 Single photographer is sufficient for intimate religious events.',
+    ]
+  }
+};
+
+function formatINR(amount) {
+  if (amount >= 100000) return '₹' + (amount/100000).toFixed(1) + 'L';
+  if (amount >= 1000) return '₹' + (amount/1000).toFixed(0) + 'K';
+  return '₹' + amount;
+}
+
+function calculate() {
+  const budget = parseFloat(document.getElementById('totalBudget').value) || 0;
+  const guests = parseInt(document.getElementById('guestCount').value) || 1;
+  const tier = parseFloat(document.getElementById('locationTier').value) || 1;
+  const type = document.getElementById('eventType').value;
+  const profile = profiles[type];
+
+  document.getElementById('totalDisplay').textContent = formatINR(budget) + ' Total';
+
+  const itemsHTML = profile.items.map(item => {
+    const amount = Math.round(budget * item.pct);
+    const pctDisplay = Math.round(item.pct * 100);
+    return `
+      <div class="budget-item">
+        <div class="budget-emoji">${item.emoji}</div>
+        <div class="budget-label">
+          <div class="budget-name">${item.name}</div>
+          <div class="budget-desc">${item.desc}</div>
+          <div class="budget-bar" style="margin-top:0.5rem;">
+            <div class="budget-fill" style="width:${pctDisplay}%;"></div>
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div class="budget-amount">${formatINR(amount)}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">${pctDisplay}%</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('budgetItems').innerHTML = itemsHTML;
+
+  const perGuest = Math.round(budget / guests);
+  document.getElementById('perGuestCost').textContent = formatINR(perGuest) + ' / guest';
+
+  const tipsHTML = profile.tips.map(tip =>
+    `<div style="padding:0.75rem 1rem;background:var(--surface2);border-radius:8px;font-size:0.85rem;color:var(--text-muted);margin-bottom:0.5rem;line-height:1.5;">${tip}</div>`
+  ).join('');
+  document.getElementById('budgetTips').innerHTML = tipsHTML;
+
+  document.getElementById('browseLink').href = `/browse/?category=${type}&budget=${budget}`;
+}
+
+calculate();
+</script>
+{% endblock %}

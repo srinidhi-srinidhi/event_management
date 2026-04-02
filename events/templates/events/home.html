@@ -1,0 +1,244 @@
+{% extends 'events/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-pattern"></div>
+  <div class="hero-content fade-up">
+    <div class="hero-badge">✦ Tamil Nadu's #1 Event Marketplace ✦</div>
+    <h1 class="hero-title">
+      Every <span class="accent">Celebration</span><br>Deserves Perfection
+    </h1>
+    <p class="hero-subtitle">Discover venues, vendors, and services for weddings, birthdays, corporate events, and every occasion that matters.</p>
+
+    <form class="search-bar" action="{% url 'browse' %}" method="GET">
+      <input type="text" name="search" placeholder="Search venues, caterers, photographers..." style="min-width:0;">
+      <div class="search-divider"></div>
+      <select name="category" style="min-width:150px;">
+        <option value="">All Events</option>
+        {% for val, label in categories %}
+          <option value="{{ val }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+      <div class="search-divider"></div>
+      <select name="city" style="min-width:130px;">
+        <option value="">All Cities</option>
+        {% for city in cities %}
+          <option value="{{ city }}">{{ city }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="search-btn">🔍 Search</button>
+    </form>
+
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-number">500+</div>
+        <div class="stat-label">Vendors</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">50+</div>
+        <div class="stat-label">Cities</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">10K+</div>
+        <div class="stat-label">Happy Events</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">4.9★</div>
+        <div class="stat-label">Avg Rating</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+   {% for label in labels %}
+<span class="marquee-item"><span class="marquee-dot">●</span> {{ label }}</span>
+{% endfor %}
+
+{% for label in labels %}
+<span class="marquee-item"><span class="marquee-dot">●</span> {{ label }}</span>
+{% endfor %}
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Browse By Event</div>
+      <h2 class="section-title">What Are You <em>Celebrating?</em></h2>
+    </div>
+    <div class="category-tabs" style="margin-bottom:2rem;">
+      {% for val, label in categories %}
+      <a href="{% url 'browse' %}?category={{ val }}" class="cat-tab">
+        {% if val == 'wedding' %}💍{% elif val == 'birthday' %}🎂{% elif val == 'corporate' %}🏢{% elif val == 'religious' %}🙏{% elif val == 'social' %}🎉{% else %}🎭{% endif %}
+        {{ label }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED SERVICES -->
+{% if featured %}
+<section class="section" style="padding-top:0;">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Hand-Picked For You</div>
+      <h2 class="section-title"><em>Featured</em> Services</h2>
+    </div>
+    <div class="services-grid">
+      {% for s in featured %}
+      <a href="{% url 'service_detail' s.pk %}" class="service-card">
+        <div class="card-image">
+          {% if s.image1 %}
+            <img src="{{ s.image1.url }}" alt="{{ s.business_name }}">
+          {% else %}
+            <div class="card-image-placeholder">
+              {% if s.category == 'wedding' %}💍{% elif s.category == 'birthday' %}🎂{% elif s.category == 'corporate' %}🏢{% else %}🎉{% endif %}
+            </div>
+          {% endif %}
+          <span class="card-badge badge-featured">⭐ Featured</span>
+          <span class="card-badge badge-category">{{ s.get_category_display }}</span>
+        </div>
+        <div class="card-body">
+          <div class="card-subcategory">{{ s.subcategory }}</div>
+          <div class="card-title">{{ s.business_name }}</div>
+          <div class="card-location">📍 {{ s.city }}</div>
+          <div class="card-footer">
+            <div class="card-price">₹{{ s.price_min|floatformat:0 }}k <span>onwards</span></div>
+            <div class="card-rating">
+              <span class="stars">★★★★★</span> {{ s.average_rating }}
+            </div>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- RECENT SERVICES -->
+{% if recent %}
+<section class="section" style="padding-top:0;">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Just Added</div>
+      <h2 class="section-title">New on <em>EventHub</em></h2>
+    </div>
+    <div class="services-grid">
+      {% for s in recent %}
+      <a href="{% url 'service_detail' s.pk %}" class="service-card">
+        <div class="card-image">
+          {% if s.image1 %}
+            <img src="{{ s.image1.url }}" alt="{{ s.business_name }}">
+          {% else %}
+            <div class="card-image-placeholder">
+              {% if s.category == 'wedding' %}💍{% elif s.category == 'birthday' %}🎂{% elif s.category == 'corporate' %}🏢{% else %}🎉{% endif %}
+            </div>
+          {% endif %}
+          <span class="card-badge badge-category">{{ s.get_category_display }}</span>
+        </div>
+        <div class="card-body">
+          <div class="card-subcategory">{{ s.subcategory }}</div>
+          <div class="card-title">{{ s.business_name }}</div>
+          <div class="card-location">📍 {{ s.city }}</div>
+          <div class="card-footer">
+            <div class="card-price">₹{{ s.price_min|floatformat:0 }}k <span>onwards</span></div>
+            <div class="card-rating">
+              <span class="stars">★</span> {{ s.average_rating }}
+            </div>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    <div style="text-align:center;margin-top:2.5rem;">
+      <a href="{% url 'browse' %}" class="btn btn-outline">View All Services →</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- TOOLS SECTION -->
+<section class="section" style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Smart Tools</div>
+      <h2 class="section-title">Plan Your Event <em>Smarter</em></h2>
+    </div>
+    <div class="features-grid">
+      <a href="{% url 'budget_planner' %}" class="feature-card">
+        <span class="feature-icon">💰</span>
+        <div class="feature-title">Budget Planner</div>
+        <p class="feature-desc">Enter your total budget and guest count. Get a smart breakdown for venue, food, decoration, and more.</p>
+      </a>
+      <a href="{% url 'ai_recommender' %}" class="feature-card">
+        <span class="feature-icon">🤖</span>
+        <div class="feature-title">AI Recommender</div>
+        <p class="feature-desc">Tell us what you want in plain words. Our AI will suggest the perfect services for your event.</p>
+      </a>
+      <a href="{% url 'browse' %}" class="feature-card">
+        <span class="feature-icon">🗺️</span>
+        <div class="feature-title">Smart Discovery</div>
+        <p class="feature-desc">Filter by city, budget, capacity, and category to find exactly what you need near you.</p>
+      </a>
+      <a href="{% url 'event_stories' %}" class="feature-card">
+        <span class="feature-icon">📸</span>
+        <div class="feature-title">Event Stories</div>
+        <p class="feature-desc">Real photos and stories from real customers. See what others experienced before you book.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+{% if reviews %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Real Experiences</div>
+      <h2 class="section-title">What Customers <em>Say</em></h2>
+    </div>
+    <div class="reviews-grid">
+      {% for review in reviews %}
+      <div class="review-card">
+        <div class="review-header">
+          <div class="reviewer-avatar">{{ review.reviewer_name|first|upper }}</div>
+          <div>
+            <div class="reviewer-name">{{ review.reviewer_name }}</div>
+            <div class="reviewer-event">{{ review.event_type }} • {{ review.service.city }}</div>
+          </div>
+        </div>
+        <div class="review-stars">
+          {% for i in "12345" %}
+            {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+          {% endfor %}
+        </div>
+        <div class="review-title">{{ review.title }}</div>
+        <p class="review-story">{{ review.story|truncatewords:25 }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- CTA -->
+<section class="section" style="text-align:center; background: linear-gradient(135deg, rgba(201,168,76,0.05) 0%, transparent 100%); border-top: 1px solid var(--border);">
+  <div class="container">
+    <div class="section-tag">For Vendors</div>
+    <h2 class="section-title" style="margin-bottom:1rem;">Grow Your Event Business <em>Today</em></h2>
+    <p style="color: var(--text-muted); max-width:500px; margin:0 auto 2rem; line-height:1.7;">Join hundreds of vendors already reaching thousands of customers across Tamil Nadu through EventHub.</p>
+    <a href="{% url 'vendor_register' %}" class="btn btn-primary" style="font-size:1rem; padding:1rem 2.5rem;">🚀 List Your Service — It's Free</a>
+  </div>
+</section>
+
+{% endblock %}

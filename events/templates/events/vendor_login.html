@@ -1,0 +1,28 @@
+{% extends 'events/base.html' %}
+{% block title %}Vendor Login — EventHub{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-header-title">Vendor <em>Login</em></h1>
+  <p class="page-header-sub">Access your dashboard and manage your listings</p>
+</div>
+<div class="container" style="max-width:440px;padding:3rem 2rem;">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2.5rem;">
+    {% for msg in messages %}<div class="alert alert-error">{{ msg }}</div>{% endfor %}
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" name="username" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:1rem;">Login to Dashboard →</button>
+    </form>
+    <p style="text-align:center;margin-top:1.5rem;color:var(--text-muted);font-size:0.875rem;">
+      New vendor? <a href="{% url 'vendor_register' %}" style="color:var(--gold);">Register here</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

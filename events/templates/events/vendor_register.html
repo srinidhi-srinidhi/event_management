@@ -1,0 +1,48 @@
+{% extends 'events/base.html' %}
+{% block title %}Register as Vendor — EventHub{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-header-title">Join <em>EventHub</em></h1>
+  <p class="page-header-sub">Create your vendor account and start reaching thousands of customers</p>
+</div>
+<div class="container" style="max-width:560px;padding:3rem 2rem;">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2.5rem;">
+    {% for msg in messages %}<div class="alert alert-error">{{ msg }}</div>{% endfor %}
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Business Name</label>
+          <input type="text" name="business_name" class="form-control" placeholder="Your business name" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input type="text" name="phone" class="form-control" placeholder="9876543210" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" name="username" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" name="password1" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <input type="password" name="password2" class="form-control" required>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:1rem;">Create Account & List Service →</button>
+    </form>
+    <p style="text-align:center;margin-top:1.5rem;color:var(--text-muted);font-size:0.875rem;">
+      Already have an account? <a href="{% url 'vendor_login' %}" style="color:var(--gold);">Login here</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

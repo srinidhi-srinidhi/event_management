@@ -1,0 +1,62 @@
+{% extends 'events/base.html' %}
+{% block title %}My Enquiries — EventHub{% endblock %}
+
+{% block content %}
+<div style="padding-top:72px;min-height:100vh;">
+  <div class="dashboard-header">
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <div style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:0.5rem;">Vendor Dashboard</div>
+        <h1 style="font-family:var(--font-display);font-size:2.5rem;font-weight:400;">Customer <em style="color:var(--gold);">Enquiries</em></h1>
+      </div>
+      <a href="{% url 'my_listings' %}" class="btn btn-ghost">← Back to Listings</a>
+    </div>
+  </div>
+
+  <div class="container" style="padding:2rem;">
+    {% if enquiries %}
+      {% for enq in enquiries %}
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.75rem;margin-bottom:1rem;transition:var(--transition);">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem;">
+              <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-dark));display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--deep);font-size:1.1rem;">
+                {{ enq.name|first|upper }}
+              </div>
+              <div>
+                <div style="font-weight:600;">{{ enq.name }}</div>
+                <div style="font-size:0.8rem;color:var(--text-muted);">{{ enq.created_at|date:"M d, Y · h:i A" }}</div>
+              </div>
+              <span class="chip chip-gold" style="font-size:0.7rem;margin-left:auto;">{{ enq.service.business_name }}</span>
+            </div>
+
+            <div style="display:flex;gap:1.5rem;flex-wrap:wrap;margin-bottom:1rem;font-size:0.85rem;color:var(--text-muted);">
+              <span>📞 {{ enq.phone }}</span>
+              <span>✉️ {{ enq.email }}</span>
+              {% if enq.event_date %}<span>📅 {{ enq.event_date }}</span>{% endif %}
+              {% if enq.guest_count %}<span>👥 {{ enq.guest_count }} guests</span>{% endif %}
+            </div>
+
+            <div style="background:var(--surface2);border-radius:10px;padding:1rem;font-size:0.875rem;color:var(--text-muted);line-height:1.6;">
+              "{{ enq.message }}"
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:0.5rem;flex-shrink:0;">
+            <a href="tel:{{ enq.phone }}" class="btn btn-primary btn-sm">📞 Call</a>
+            <a href="https://wa.me/91{{ enq.phone }}" target="_blank" class="btn btn-ghost btn-sm" style="color:#25D366;border-color:rgba(37,211,102,0.3);">💬 WhatsApp</a>
+            <a href="mailto:{{ enq.email }}" class="btn btn-ghost btn-sm">✉️ Email</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div style="text-align:center;padding:4rem 2rem;border:1px dashed var(--border);border-radius:var(--radius-lg);">
+        <div style="font-size:4rem;margin-bottom:1rem;">💬</div>
+        <h3 style="font-family:var(--font-display);font-size:1.8rem;margin-bottom:0.5rem;">No enquiries yet</h3>
+        <p style="color:var(--text-muted);">Enquiries from customers will appear here</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
